@@ -27,7 +27,14 @@
 	conflictstyle = diff3
 [init]
 	defaultBranch = main
-[tag]
-  gpgsign = true
-[commit]
-	gpgsign = true
+; [tag]
+;   gpgsign = true
+; [commit]
+; 	gpgsign = true
+[pull]
+	rebase = false
+[filter "lfs"]
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f

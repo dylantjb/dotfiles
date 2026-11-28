@@ -1,0 +1,7 @@
+cbz-strip() {
+  d="$(echo "$1" | sed -E 's/v[0-9]+.*$//' | xargs)"
+  [ "$1" != "$d" ] && mv "$1" "$d"; cd "$d" || exit 1
+
+  for i in *; do mv "$i" "$(echo "$i" | sed -E 's/(v[0-9]+).*/\1/').${i##*.}"; done
+  cd -
+}

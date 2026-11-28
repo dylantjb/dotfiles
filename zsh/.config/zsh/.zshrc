@@ -9,13 +9,13 @@
 #
 
 # Options {{{
-autoload -Uz compinit colors && colors
+autoload -Uz compinit colors vcs_info && colors
 [ -f "$XDG_CACHE_HOME/zinit/instant-zsh.zsh" ] && source "$XDG_CACHE_HOME/zinit/instant-zsh.zsh" || \
   for f in "$XDG_CACHE_HOME/zinit/instant-zsh.zsh"; do mkdir -p "$(dirname "$f")";
     curl -s https://gist.githubusercontent.com/romkatv/8b318a610dc302bdbe1487bb1847ad99/raw > "$f"
     zcompile "$f" && source "$f"
   done
-instant-zsh-pre "%B%{$fg[blue]%}[%{$fg[white]%}%n%{$fg[red]%}@%{$fg[white]%}%m%{$fg[blue]%}] %(?:%{$fg_bold[green]%} :%{$fg_bold[red]%}➜ )%{$fg[cyan]%}%c%{$reset_color%} "
+instant-zsh-pre "%B%(?:%{$fg_bold[green]%}❯ :%{$fg_bold[red]%}❯ )%{$fg[cyan]%}%c%{$reset_color%} "
 
 unsetopt BEEP
 setopt auto_cd extendedglob nomatch menucomplete interactive_comments
@@ -103,18 +103,13 @@ zinit light MichaelAquilina/zsh-autoswitch-virtualenv
 
 # Aliases {{{
 alias ng='[ -d ".git" ] && nvim +Neogit || echo "fatal: not a git repository (or any of the parent directories): .git"'
-alias nn='nncli -c ~/Library/Preferences/nncli'
 alias sbt='sbt -ivy "$XDG_DATA_HOME"/ivy2 -sbt-dir "$XDG_DATA_HOME"/sbt'
-alias python=python3
 alias playlist-dl='youtube-dl --extract-audio --audio-format mp3 -w4 -o "%(playlist_index)s - %(title)s.%(ext)s"'
 alias stowit='stow -vt ~'
 alias sudoedit='sudo -e'
 alias unstow='stow -Dvt ~'
-alias abook='abook --datafile "$XDG_DATA_HOME/abook/addressbook"'
 alias mkvenv='mkvenv && pip install -q --upgrade --require-virtualenv pip pylint'
 alias ykoath='ykman oath accounts'
-alias monerod='monerod --config-file "$XDG_CONFIG_HOME"/bitmonero/bitmonero.conf'
-alias transmission-cli='transmission-cli -w $HOME/Downloads'
 alias wget='wget --hsts-file="$XDG_CACHE_HOME/wget-hsts"'
 
 alias zrc='$EDITOR "$XDG_CONFIG_HOME/zsh/.zshrc"'
@@ -127,15 +122,19 @@ alias cp='cp -i'
 alias mv='mv -i'
 alias mkdir='mkdir -p'
 alias path='echo -e ${PATH//:/\\n}'
-alias ports='netstat -tulanp'
-alias ls='LC_COLLATE=C ls --group-directories-first --color -I ".DS_Store" -I "\$RECYCLE.BIN" -I "desktop.ini" -I ".localized" -I ".userchain"'
+alias ls='LC_COLLATE=C /opt/homebrew/opt/coreutils/bin/gls --group-directories-first --color -I ".DS_Store" -I "\$RECYCLE.BIN" -I "desktop.ini" \
+-I ".localized" -I ".userchain"'
 alias ll='ls -l'
 alias la='ls -A'
 alias grep='grep --color'
 alias lg=lazygit
 alias degit='rm -rf .git*'
 alias lsmail='ssh dylantjb "sed 1,/temp/d /etc/aliases"'
-alias deploy='hugo && rsync -avz --rsync-path="sudo rsync" --delete public/ dylantjb:/var/www/dylantjb.com'
+alias mailpass='ssh dylantjb sudo mailpass'
+alias deploy='rm -rf public; HUGO_ENV=production hugo && \
+rsync -avz --rsync-path="sudo rsync" --delete public/ dylantjb:/var/www/dylantjb.com && \
+ssh dylantjb "sudo systemctl reload nginx"'
+alias gtd='goose run --system ~/.config/goose/gtd_instructions.md'
 #: }}}
 
 # Functions {{{
@@ -177,6 +176,8 @@ export MANWIDTH=999
 
 ! pgrep -qx gpg-agent && gpg-agent --daemon > /dev/null
 export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
+
+\. "$HOMEBREW_PREFIX/opt/nvm/libexec/nvm.sh"
 
 instant-zsh-post
 

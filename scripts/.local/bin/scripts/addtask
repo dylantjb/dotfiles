@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Required parameters:
+# @raycast.schemaVersion 1
+# @raycast.title Add to OpenTodo
+# @raycast.mode silent
+
+# Optional parameters:
+# @raycast.icon ✅
+# @raycast.argument1 { "type": "text", "placeholder": "Task..." }
+
+OT_URL="https://todo.dylantjb.com"   # or your https://...ts.net URL
+OT_TOKEN="$(security find-generic-password -a "$USER" -s "opentodo-api-token" -w)"
+
+curl -sS -X POST "$OT_URL/api/v1/tasks" \
+  -H "Authorization: Bearer $OT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "$(jq -n --arg title "$1" '{title: $title}')" > /dev/null
+
+echo "Added to Inbox"

@@ -14,5 +14,5 @@ gui:
     selectedRangeBgColor:
       - reverse
 os:
-  editCommand: '$EDITOR'
+  edit: '$EDITOR'
 confirmOnQuit: true
